@@ -52,6 +52,7 @@
     <h1>Live</h1>
     <label>Spiel</label>
     <select id="gameSel"><option value="quiz">Quiz Rennen</option><option value="ring">Ballrennen im Ring</option><option value="kampf">Kampf der Kugeln</option><option value="murmel">Murmelrennen</option><option value="platte">Schrumpfende Plattform</option><option value="loch">Schwarzes Loch</option></select>
+    <div><label>Text unter dem Countdown (wenn keine Wertung läuft)</label><input id="introTxt" type="text" maxlength="60" value="Ist dein Name dabei? Wenn nicht, merk dir einen Namen"></div>
     <div id="murmelOpt" hidden><label>Bahn fürs Murmelrennen</label><select id="trackSel"><option value="zufall">Zufall (jedes Mal anders)</option><option value="zig">Zickzack-Rampen</option><option value="pach">Pachinko-Wald</option><option value="wind">Windmühlen</option></select></div>
     <div class="chk" style="margin-top:10px"><input id="simChk" type="checkbox"><span><b>Testmodus</b> (Computer-Spieler, keine echten Leute)</span></div>
     <div id="liveBox"><h2 class="sec">Live (echte Zuschauer im Chat)</h2>
@@ -169,7 +170,8 @@ function genColor(){
     if(palIdx(nm)<0){PAL.push([nm,'hsl('+h+','+pr[1]+'%,'+pr[2]+'%)']);return PAL.length-1}}
   var n=PAL.length+1;PAL.push(['farbe'+n,'hsl('+Math.floor(Math.random()*360)+',80%,55%)']);return PAL.length-1}
 function freeIdx(skip){var c=[];for(var i=0;i<PAL.length;i++){if(!S.players.some(function(q){return q!==skip&&q.ci===i}))c.push(i)}return c.length?c[Math.floor(Math.random()*c.length)]:genColor()}
-var SIMN=['Lena','Tom','Mia','Jonas','Sara','Ben','Nele','Paul','Emma','Finn','Lara','Max','Anna','Luis','Lea','Noah','Ida','Elias','Mila','Leon','Hanna','Felix','Zoe','Theo','Clara','Jan','Lilly','Moritz','Ella','David','Pia','Karl','Rosa','Tim','Ava','Ole','Greta','Kai','Maja','Nico','Jule','Erik','Fine','Rick','Lotta','Sam','Nina','Veit','Mara','Dirk','Tina','Olli','Jette','Bo','Hugo','Ilka','Kira','Lars','Mona','Udo'];
+var SIMN=['Lena', 'Tom', 'Mia', 'Jonas', 'Sara', 'Ben', 'Emma', 'Finn', 'Lara', 'Max', 'Anna', 'Luis', 'Noah', 'Elias', 'Mila', 'Leon', 'Felix', 'Theo', 'Clara', 'Jan', 'Moritz', 'David', 'Pia', 'Ayşe', 'Mehmet', 'Emre', 'Elif', 'Yusuf', 'Zeynep', 'Burak', 'Selin', 'Can', 'Defne', 'Mustafa', 'Fatma', 'Kerem', 'Leyla', 'Hakan', 'Merve', 'Giulia', 'Marco', 'Luca', 'Chiara', 'Matteo', 'Sofia', 'Alessio', 'Francesca', 'Lorenzo', 'Elena', 'Antoine', 'Camille', 'Lucas', 'Chloé', 'Hugo', 'Manon', 'Théo', 'Léa', 'Pierre', 'Amélie', 'Ivan', 'Mariya', 'Georgi', 'Elitsa', 'Dimitar', 'Petya', 'Nikolay', 'Desislava', 'Milan', 'Katarina', 'Piotr', 'Agnieszka', 'Tomasz', 'Kasia', 'Dmitri', 'Natasha', 'Olga', 'Sergej', 'Ana', 'Mateo', 'Carlos', 'Lucía', 'Diego', 'Marta', 'Pablo', 'Carmen', 'João', 'Inês', 'Tiago', 'Beatriz', 'Nikos', 'Eleni', 'Yannis', 'Maria', 'Omar', 'Amira', 'Ali', 'Layla', 'Hassan', 'Nour', 'Yasmin', 'Karim', 'Reza', 'Sina', 'Kian', 'Aylin', 'Arda', 'Ceren', 'Emir', 'Hira', 'Raj', 'Priya', 'Arjun', 'Mei', 'Hiro', 'Yuki', 'Kenji', 'Jin', 'Lina', 'Amir', 'Dara', 'Kofi', 'Amara', 'Ibrahim', 'Fiona', 'Liam', 'Sean', 'Aoife', 'Erik', 'Astrid', 'Sven', 'Ingrid', 'Lars', 'Freya', 'Jonne', 'Aino', 'Mikko', 'Zsófia', 'Bence', 'Anouk', 'Daan', 'Sanne'];
+var SIMO=SIMN.slice();
 var GN={quiz:'Quiz Rennen',ring:'Ballrennen im Ring',kampf:'Kampf der Kugeln',murmel:'Murmelrennen',platte:'Schrumpfende Plattform',loch:'Schwarzes Loch'};
 var S={phase:'idle',game:'quiz',players:[],signupEnd:0,len:5,max:20,round:1,rounds:10,tour:false,winners:[],won:{},final:false,G:null,msg:'',sim:true,simN:12,word:'dabei',plan:[],champ:null,res:null,lastOut:[]};
 function now(){return performance.now()}
@@ -230,7 +232,7 @@ function catInfo(){
   el.textContent=catName()+': '+L.length+' Namen, z. B. '+L.slice(0,4).join(', ')+'. '+(n>L.length?'Du willst '+n+', es gibt aber nur '+L.length+'. ':'')+'Mit Haken bei Testzuschauer kommen die Namen langsam während der Anmeldung. Mit „Namen jetzt eintragen“ sind sie sofort da.';
 }
 function optVis(){var g=$('gameSel').value,t=$('simChk').checked;if($('rkSel'))rkBuild();$('quizOpt').hidden=g!=='quiz';$('kampfOpt').hidden=g!=='kampf';$('murmelOpt').hidden=g!=='murmel';$('liveBox').hidden=t;$('catBox').hidden=!t;$('rkSel').previousElementSibling.hidden=$('rkSec').parentNode.hidden=g==='quiz';$('rkSel').hidden=g==='quiz';catInfo()}
-function simUser(i){var o=catOrder();if(o){var nm=o[i%o.length];return {id:'sim:'+nm.toLowerCase(),name:nm}}return {id:'sim'+i,name:SIMN[i%SIMN.length]+(i>=SIMN.length?Math.floor(i/SIMN.length)+1:'')}}
+function simUser(i){var o=catOrder();if(o){var nm=o[i%o.length];return {id:'sim:'+nm.toLowerCase(),name:nm}}return {id:'sim'+i,name:SIMO[i%SIMO.length]+(i>=SIMO.length?Math.floor(i/SIMO.length)+1:'')}}
 function planSim(){S.plan=[];S.catOrd=null}
 function simFill(dt){
   if(!S.sim||S.fullEnd)return;
@@ -654,6 +656,7 @@ function testFill(){
   S.msg=c+' Tester eingetragen'+(catList()?' ('+catName()+')':'')+'.';lastSig='';
 }
 function openSignup(){
+  for(var q=SIMO.length-1;q>0;q--){var w=Math.floor(Math.random()*(q+1)),t=SIMO[q];SIMO[q]=SIMO[w];SIMO[w]=t}
   readSettings();S.fullEnd=0;S.players=[];S.msg='';S.res=null;planSim();
   if(S.sim){S.max=clamp(S.simN,2,80);S.phase='closed';S.signupEnd=now();testFill();return}
   S.phase='signup';S.signupEnd=now()+S.len*60000;
@@ -683,8 +686,8 @@ function nextRound(){
 }
 function resetTour(){S.round=1;S.winners=[];S.won={};S.final=false;S.champ=null;S.phase='idle';S.G=null;S.players=[];S.msg='Turnier zurückgesetzt.'}
 
-function cfgGet(){return {game:$('gameSel').value,min:$('minIn').value,max:$('maxIn').value,word:$('wordIn').value,tour:$('tourChk').checked,rounds:$('roundsIn').value,sim:$('simChk').checked,simN:$('simN').value,qN:$('qN').value,qT:$('qT').value,qMan:$('qMan').value,hideWord:$('hideWord').checked,tHead:$('tHead').value,tSub:$('tSub').value,fullMin:$('fullMin').value,qD:$('qD').value,kD:$('kD').value,kHP:$('kHP').value,kHeal:$('kHeal').value,kNH:$('kNH').value,cat:$('catSel').value,catOwn:$('catOwn').value,rk:$('rkSel').value,rkSec:$('rkSec').value}}
-function cfgSet(c){if(!c)return;var m={game:'gameSel',min:'minIn',max:'maxIn',word:'wordIn',rounds:'roundsIn',simN:'simN',qN:'qN',qT:'qT',qMan:'qMan',tHead:'tHead',tSub:'tSub',fullMin:'fullMin',qD:'qD',kD:'kD',kHP:'kHP',kHeal:'kHeal',kNH:'kNH',cat:'catSel',catOwn:'catOwn',rkSec:'rkSec'};
+function cfgGet(){return {game:$('gameSel').value,min:$('minIn').value,max:$('maxIn').value,word:$('wordIn').value,tour:$('tourChk').checked,rounds:$('roundsIn').value,sim:$('simChk').checked,simN:$('simN').value,qN:$('qN').value,qT:$('qT').value,qMan:$('qMan').value,hideWord:$('hideWord').checked,tHead:$('tHead').value,tSub:$('tSub').value,fullMin:$('fullMin').value,qD:$('qD').value,kD:$('kD').value,kHP:$('kHP').value,kHeal:$('kHeal').value,kNH:$('kNH').value,cat:$('catSel').value,catOwn:$('catOwn').value,rk:$('rkSel').value,rkSec:$('rkSec').value,intro:$('introTxt').value}}
+function cfgSet(c){if(!c)return;var m={game:'gameSel',min:'minIn',max:'maxIn',word:'wordIn',rounds:'roundsIn',simN:'simN',qN:'qN',qT:'qT',qMan:'qMan',tHead:'tHead',tSub:'tSub',fullMin:'fullMin',qD:'qD',kD:'kD',kHP:'kHP',kHeal:'kHeal',kNH:'kNH',cat:'catSel',catOwn:'catOwn',rkSec:'rkSec',intro:'introTxt'};
   for(var k in m)if(c[k]!=null)$(m[k]).value=c[k];if(c.tour!=null)$('tourChk').checked=!!c.tour;if(c.sim!=null)$('simChk').checked=!!c.sim;if(c.hideWord!=null)$('hideWord').checked=!!c.hideWord;
   rkBuild();if(c.rk!=null)$('rkSel').value=c.rk;optVis();catInfo()}
 function setCol(id,k){var p=S.players.filter(function(q){return q.id===id})[0];if(!p)return;var o=S.players.filter(function(q){return q!==p&&q.ci===k})[0];if(o){S.msg=PAL[k][0]+' ist schon an '+o.name+' vergeben. Wähle eine andere Farbe.';lastSig='';return}p.ci=k;p.c=PAL[k][1];lastSig=''}
@@ -721,7 +724,7 @@ $('bStart').onclick=function(){act('start')};
 $('bReopen').onclick=function(){act('reopen')};
 $('bNext').onclick=function(){act('next')};
 $('bPlus').onclick=function(){act('plus')};
-['maxIn','wordIn','tHead','tSub','fullMin','hideWord','catSel','catOwn','simN','rkSel','rkSec'].forEach(function(id){$(id).addEventListener('input',function(){if(MODE==='remote')act('cfg')});$(id).addEventListener('change',function(){if(MODE==='remote')act('cfg')})});
+['maxIn','wordIn','tHead','tSub','fullMin','hideWord','catSel','catOwn','simN','rkSel','rkSec','introTxt'].forEach(function(id){$(id).addEventListener('input',function(){if(MODE==='remote')act('cfg')});$(id).addEventListener('change',function(){if(MODE==='remote')act('cfg')})});
 $('bQNext').onclick=function(){act('qnext')};
 $('bQSkip').onclick=function(){act('qskip')};
 $('bCancel').onclick=function(){act('cancel')};
@@ -938,7 +941,7 @@ function drawRankQ(){
   txt(timeStr(left),270,250,110,left<8000?'#ff6b8b':'#c6ff3d','center','900');
   var ls=wrap(r.q,480,34).slice(0,3);ls.forEach(function(l,i){txt(l,270,318+i*42,34,'#fff','center','800')});
   var ty=318+ls.length*42;
-  txt(S.rank?(S.sim?'Schreib deinen Tipp in die Kommentare':'Schreibt eure Tipps in den Chat'):'Merk dir deinen Namen und deine Farbe',270,ty+4,22,'#3de0ff','center');
+  txt(S.rank?(S.sim?'Schreib deinen Tipp in die Kommentare':'Schreibt eure Tipps in den Chat'):($('introTxt').value.trim()||'Ist dein Name dabei?'),270,ty+4,22,'#3de0ff','center');
   var ps=S.players,n=ps.length,cols=n>36?(n>50?(n>64?12:10):9):6,sz=Math.min(64,480/cols),gx=(W-cols*sz)/2,rows=Math.ceil(n/cols),y0=ty+50,rh=Math.min(86,(900-y0)/Math.max(1,rows)),rad=Math.min(22,sz/2-5),nf=n>36?11:12,popT=Math.min(8000,dur*.35);
   ps.slice(0,84).forEach(function(p,i){
     var t0=i*popT/Math.max(1,n),k=clamp((el-t0)/380,0,1);if(k<=0)return;
